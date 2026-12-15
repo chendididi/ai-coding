@@ -1,28 +1,14 @@
 # AI Coding 大赛 · Skill 工具包
 
-> 从 reportagent（企业级 AI 研发平台）的工程实践中提炼，针对 3 小时封闭命题赛改制。
+**Skill 已装好？直接打开 [Markdown 操作手册](docs/PLAYBOOK.md) 或 [离线 HTML 手册](docs/PLAYBOOK.html)。** GitHub 上的 HTML 页面显示源码，点击 Download raw file 下载后用浏览器打开。两个版本内容一致，任选一个。
 
-## 从这里开始
+## 开赛后照做
 
-打开 [初赛现场手册](docs/PLAYBOOK.md)。按现场规则使用，比赛期间仅使用 CodeAgent 3.2 + DeepSeek。赛前用模拟题确认 Skill 能加载，其他资料和本地脚本按赛方许可使用。以下为工具包建议，题面、指定模板与现场规则优先。
-
-1. 复制本仓库的 `.claude/skills/arena-*` 到工作目录对应位置，保留已有设置。手册供选手阅读，不必复制进答题目录。
-2. 验证 CodeAgent 能否读到 `.claude/skills/arena-coding/SKILL.md`。未识别时使用手册 A 的直接读取方式。
-3. 先提供整卷、附件和评分要求，发送 01。核对卷面后用 02 建表，按题型选 03 设计、04 算法或数据、05 全栈，逐题重复。06–10 是全局收尾。A–E 用于应急。
-4. Windows PowerShell 可在工具包根目录执行以下命令。把目标换成实际路径。若发现同名目录，先看差异再合并。
-
-```powershell
-$target = 'D:\exam\.claude\skills'
-New-Item -ItemType Directory -Path $target -Force | Out-Null
-Get-ChildItem -Directory .claude/skills/arena-* | ForEach-Object {
-    if (Test-Path (Join-Path $target $_.Name)) { Write-Warning "已存在，跳过 $($_.Name)" }
-    else { Copy-Item -LiteralPath $_.FullName -Destination $target -Recurse }
-}
-```
-
-**第一条短提示词**
-
-> 使用 arena-coding。先读全部赛题、附件和评分要求，只做整卷排程，不写代码。列每题及子问的分值、必交物、最小可验收样例、依赖、预算和切题时刻。分值未知留空。21:45 开始复跑交付副本，21:55 留给我提交。指出首题、关键假设与读不到的材料。
+1. 用 CodeAgent 打开比赛工程，选择 DeepSeek，提供完整题面、评分细则、附件及模板。按现场许可使用资料。
+2. 发 **01**，核对题号、分值、必交路径和切题时间。发 **02**，把当前题的要求变成可验证的结果。
+3. 每题从 **03 设计、04 数据或算法、05 全栈** 中选择。全栈题跑通页面后再发 **05B**。换题时回到 **02**。混合题按子问组合。
+4. 全卷收尾依次发 **06–10**。21:45 开始复跑交付副本，21:55 手动上传并核对回执。遇到问题用 **A–E**。
+5. HTML 版可填写题号、选择题型、逐条复制。只将当步提示词发给 CodeAgent，赛题材料留在获准的比赛环境中。
 
 ## Skill 清单
 
@@ -36,19 +22,9 @@ Get-ChildItem -Directory .claude/skills/arena-* | ForEach-Object {
 | arena-dfx | 五维 DFx 自检 | 自检报告 |
 | arena-deliver | 交付副本复跑 + **AI 日志摘要** | `README`/`API`/`AI_LOG` |
 
-## 从 reportagent 提炼了什么
-
-| 来源（reportagent） | 提炼为 | 说明 |
-|---|---|---|
-| `StepId` 环节化的 skill 绑定机制 | 按开发阶段拆 skill | 每个阶段一个 skill，用哪个读哪个 |
-| `skill_template.py` 模板驱动章节 | `arena-sdd-design/template.md` | 按原题裁剪，需求与验收证据同表 |
-| `regulations/*.json` 三种检查类型 | `arena-rule-check/check.py` | 本地规则扫描，按覆盖范围复核 |
-| `llm_trace.py` / `event_log.py` | `AI_LOG.md` 模板 | 对应"token用量、迭代次数"评分项 |
-| 分层纪律（Controller 不碰 DAO） | `arena-code-gen` 分层表 | 搬入比赛的轻量版 |
-| `DegenGuardMiddleware` 防退化 | 省 token 实操手段 | 按需读文件，只在必要时换会话 |
-| `doc/` 十七份文档的组织法 | `arena-deliver` 交付件清单 | hub→detail、清单不两处维护 |
-
 ## 机检脚本
+
+以下命令适用于项目内安装。全局安装时让 CodeAgent 定位 arena-rule-check 下的 check.py，用实际脚本路径和答题目录执行。
 
 ```bash
 python .claude/skills/arena-rule-check/check.py .           # 人工可读

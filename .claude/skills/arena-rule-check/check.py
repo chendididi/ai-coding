@@ -2,10 +2,7 @@
 # -*- coding: utf-8 -*-
 """编码规范机检 —— 从企业级编码军规提炼的确定性检查器。
 
-设计参考：reportagent 的 RegulationRegistry 三种检查类型
-  - forbid       : 命中 pattern 即违规
-  - require_when : 命中 when 但未命中 pattern 即违规（整篇级）
-  - require_each : 逐语句级 —— 每条命中 when 的语句都必须满足 pattern
+按文件类型运行文本、命名、文档字符串和文件头检查。
 
 零依赖，只用标准库。用法：
     python check.py <项目根目录> [--strict]
