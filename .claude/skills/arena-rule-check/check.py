@@ -241,8 +241,10 @@ def check_file(path, ext, root):
             continue
 
         # function_docstring：def 下一行必须紧跟 docstring
+        # 必须用 raw 而非 cleaned —— strip_comments 会把 """docstring""" 抹成 ""，
+        # 导致有 docstring 的函数被误判为缺失。
         if rule["type"] == "function_docstring":
-            lines = cleaned.splitlines()
+            lines = raw.splitlines()
             for i, ln in enumerate(lines):
                 m = re.match(rule["pattern"], ln)
                 if not m:
