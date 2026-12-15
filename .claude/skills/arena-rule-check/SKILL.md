@@ -5,51 +5,13 @@ description: "Use when checking code against coding standards before submission,
 
 # 编码规范机检（赛场版）
 
-## 何时使用
+## 使用范围
 
-- 每写完一个模块，提交前跑一遍
-- 最后一次提交前**必须**跑完整套
+规则允许时，在工程根目录执行 `python .claude/skills/arena-rule-check/check.py .`。也可替换最后的点为目标目录。需要核对覆盖文件数时使用默认文本模式。脚本扫描不调用模型，模型解读仍有成本。
 
-## 为什么用它而不是"让 AI 看看"
+退出码 0 表示未触发失败条件，1 表示有 ERROR 或严格模式存在 WARN，2 表示目录无效或没有可扫描文件。扫描 .py、.sql、.sh、.js、.ts、.html，跳过依赖、.claude 及超过 2 MiB 的文件。不含 Java。正则检查有漏报和误报，未覆盖项需手工核对，不能替代运行及业务验收。
 
-| 方式 | 可靠性 | 成本 |
-|---|---|---|
-| 让 AI 审查 | 不稳定，会漏，会幻觉 | 每次几千 token |
-| **规则机检** | **确定性，100% 执行** | **0 token** |
-
-> **这是省 token 最直接的手段。**把"检查"从 LLM 转成脚本，省下的 token 可以留给真正需要模型的地方。
-
-## 执行流程
-
-### 第 1 步：运行机检脚本
-
-```bash
-python .claude/skills/arena-rule-check/check.py <项目根目录>
-```
-
-输出示例：
-
-```
-[ERROR] app/main.py:42  RULE_NO_HARDCODE  疑似硬编码密码
-[WARN ] app/services/user.py:18  RULE_BARE_EXCEPT  裸 except
-[INFO ] 共检查 12 个文件，2 个错误，1 个警告
-```
-
-### 第 2 步：按严重级别处理
-
-| 级别 | 含义 | 处理 |
-|---|---|---|
-| **ERROR** | 一票否决项（安全类） | **必须修** |
-| **WARN** | 规范问题 | 全修，时间不够至少修主链路 |
-| **INFO** | 建议 | 有余力再改 |
-
-### 第 3 步：记录到 AI 日志
-
-在 `docs/AI_LOG.md` 里记一行：
-
-```
-| 21:30 | 本地脚本 | arena-rule-check | 全量机检 | 0 | 修复 2 个 ERROR | 1轮 |
-```
+先核实扫描目录和文件数，再复核 ERROR、WARN。按文件实情判断，不要为消除告警破坏题目规定的标准输出。修复后复测，简要记录工具、真实覆盖范围和遗留问题。
 
 ## 规则总览（从企业规范提炼）
 
@@ -62,17 +24,15 @@ python .claude/skills/arena-rule-check/check.py <项目根目录>
 | RULE_UPDATE_WHERE | 安全 | ERROR | UPDATE/DELETE 必须有 WHERE |
 | RULE_NO_SELECT_STAR | 规范 | WARN | 禁止 SELECT * |
 | RULE_NAMING_FILE | 命名 | WARN | 文件名小写下划线 |
-| RULE_NAMING_FUNC | 命名 | WARN | 函数名小写下划线 |
 | RULE_DOCSTRING | 可维护 | WARN | 公开函数需 docstring |
-| RULE_ADD_COMMENT | 可维护 | INFO | 关键逻辑要有中文注释 |
 | RULE_TODO_LEFT | 交付 | WARN | 提交前不能留 TODO/FIXME |
 | RULE_PRINT_DEBUG | 规范 | WARN | 用 logging 而非 print 调试 |
 | RULE_VERSION_HEADER | 版本 | INFO | 脚本头部维护版本记录 |
 
 ## 手工检查项（脚本查不了，但必须过）
 
-- [ ] 所有接口路径都在 `docs/API.md` 里
-- [ ] 所有外部依赖都在 `requirements.txt` 里
+- [ ] 适用的接口说明与代码一致
+- [ ] 实际依赖均已声明
 - [ ] README 里的启动命令**实际能跑通**
 - [ ] 没有把 `.env` / 密钥文件提交上去
 

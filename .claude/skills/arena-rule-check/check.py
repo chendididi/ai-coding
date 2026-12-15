@@ -10,7 +10,7 @@
 零依赖，只用标准库。用法：
     python check.py <项目根目录> [--strict]
 
-退出码：0 = 无 ERROR；1 = 有 ERROR
+退出码：0 通过，1 触发失败条件，2 无有效扫描范围
 """
 import argparse
 import json
@@ -287,6 +287,12 @@ def main():
     for path, ext in iter_files(root):
         nfiles += 1
         all_findings.extend(check_file(path, ext, root))
+
+    if not nfiles:
+        if args.json:
+            print("[]")
+        print("未覆盖：没有可扫描的源码文件，请检查目录、扩展名及排除项。", file=sys.stderr)
+        return 2
 
     if args.json:
         print(json.dumps([{
