@@ -24,7 +24,7 @@ description: "Use when writing or generating unit tests / API tests for the comp
 | **P2** | 边界：空值、极值、超长 | 挑 2~3 个最重要的 |
 | **P3** | 其他 | 时间有剩再说 |
 
-**时间不够时，只做 P0。**
+题面指定用例优先。结合可用环境选 unittest、pytest 或直接运行样例。预期值从题意独立推导，隔离数据。以下框架、字段、状态码和路径仅作示例，按真实契约替换。
 
 ## 测试代码规范
 
@@ -86,10 +86,10 @@ def test_health_returns_ok():
     assert resp.json()["code"] == 0
 
 
-def test_create_returns_400_when_name_missing():
+def test_create_rejects_missing_name():
     resp = client.post("/api/items", json={})
-    assert resp.status_code == 400
-    assert "name" in resp.json()["message"]
+    assert resp.status_code == 422  # 示例采用默认校验响应
+    assert any("name" in error["loc"] for error in resp.json()["detail"])
 ```
 
 ## 纯函数测试模板
@@ -108,26 +108,10 @@ def test_calc_total_raises_on_negative_qty():
         calc_total([{"price": 10, "qty": -1}])
 ```
 
-## 验证测试真的有效
+## 执行与留证
 
-**写完必须跑一遍**：
+先跑题给样例与原有测试，再补针对性反例。用项目实际命令，如 python -m pytest -q 或 python -m unittest discover -s tests。检查实际收集数、失败和跳过，零条不能写通过。不要改坏工作代码或削弱断言。对每个需求编号填写预期、实际、命令、状态。无法执行说明原因。变更后复跑受影响用例，日志按实际记录。
 
-```bash
-pytest tests/ -v
-```
-
-- 全绿才算完成
-- **故意改坏一行代码，确认测试能变红**（证明测试真的在测东西）
-
-## 输出约束
-
-- 只输出测试文件内容
-- 不要输出被测代码
-- 测试文件路径开头用注释标注
-- 不要写 `assert True` 之类的空测试
-
-## 记录到 AI 日志
-
-```
-| 21:00 | DeepSeek | arena-test | 生成 7 个单测 | ~1.5k | 全绿 | 1次 |
-```
+- 数据加工核对列顺序、源表粒度、关联行数、空值、唯一键、合计。算法核对边界与复杂度。
+- 财经题按需验证尾差归属、汇总守恒、重复执行、非法状态、失败后回滚。
+- 页面题核对实际点击和结果，不以接口成功推断前端通过。手工操作待选手确认。
